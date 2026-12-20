@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbiq — concept by SIX TWELVE</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--bg:#08090b;--panel:#111317;--ink:#eef0f3;--mute:#9097a3;--or:#ff6b2c;--line:rgba(238,240,243,.1)}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.6 Inter,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 5vw;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px/1 Manrope,sans-serif;letter-spacing:-.03em}
+.logo i{width:18px;height:18px;border-radius:50%;border:4px solid var(--or)}
+nav{display:flex;gap:24px;align-items:center;font-size:14px;color:var(--mute)}
+nav .go{background:var(--ink);color:#000;padding:9px 14px;border-radius:6px;font-weight:600}
+.hero{padding:7vw 5vw 4vw;text-align:center}
+.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mute)}
+.pill b{color:var(--or);font-weight:600}
+.hero h1{font:700 clamp(46px,7vw,112px)/.95 Manrope,sans-serif;letter-spacing:-.055em;margin:24px auto 20px;max-width:14ch}
+.hero p{color:var(--mute);font-size:18px;max-width:52ch;margin:0 auto 28px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btns a{padding:14px 20px;border-radius:8px;font-weight:600}
+.btns a:first-child{background:var(--or);color:#160700}
+.btns a:last-child{border:1px solid var(--line)}
+.demo{margin:56px auto 0;max-width:1080px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left}
+.demo__bar{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font:500 12px JetBrains Mono,monospace;color:var(--mute)}
+.demo__grid{display:grid;grid-template-columns:1.4fr 1fr}
+.chart{padding:20px;border-right:1px solid var(--line)}
+.chart small,.stat small{color:var(--mute);font-size:12px}
+.chart b{display:block;font:700 34px/1.1 Manrope,sans-serif;letter-spacing:-.03em;margin:4px 0 12px}
+.chart svg{width:100%;height:auto}
+.chart path.l{fill:none;stroke:var(--or);stroke-width:2;stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.4s cubic-bezier(.23,1,.32,1) .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.term{padding:20px;font:500 12.5px/1.8 JetBrains Mono,monospace;color:var(--mute)}
+.term b{color:var(--ink);font-weight:500}.term i{color:var(--or);font-style:normal}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.stat{padding:16px 20px;border-right:1px solid var(--line)}.stat:last-child{border:0}
+.stat b{display:block;font:600 20px Manrope,sans-serif}
+.price{padding:7vw 5vw;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1180px;margin:0 auto}
+.tier{border:1px solid var(--line);border-radius:12px;padding:24px;background:var(--panel)}
+.tier.hot{border-color:var(--or)}
+.tier h3{font:700 18px Manrope,sans-serif}.tier .n{font:700 44px/1 Manrope,sans-serif;letter-spacing:-.04em;margin:14px 0}
+.tier ul{padding-left:18px;color:var(--mute);margin:16px 0 0}
+footer{padding:32px 5vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+@media(max-width:820px){nav a:not(.go){display:none}.demo__grid{grid-template-columns:1fr}.chart{border-right:0;border-bottom:1px solid var(--line)}.price{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}.demo{margin-top:40px}}
+</style></head><body>
+<header><a class="logo" href="#"><i></i>Orbiq</a><nav><a href="#">Product</a><a href="#">Docs</a><a href="#">Pricing</a><a href="#">Sign in</a><a class="go" href="#">Start free</a></nav></header>
+<section class="hero"><span class="pill"><b>New</b> Autoscaling for edge workloads is live</span>
+<h1>Infrastructure that scales itself.</h1>
+<p>Deploy once. Orbiq watches real traffic and adds or removes capacity in seconds, so you stop paying for servers you aren&rsquo;t using.</p>
+<div class="btns"><a href="#">Start free</a><a href="#">Book a demo</a></div>
+<div class="demo"><div class="demo__bar"><span>prod / api-gateway</span><span>live</span></div>
+<div class="demo__grid"><div class="chart"><small>Requests per second</small><b>48,210</b>
+<svg viewBox="0 0 600 180" aria-hidden="true"><path d="M0 150 H600 M0 100 H600 M0 50 H600" stroke="rgba(238,240,243,.08)"/><path class="l" d="M0 140 C40 138 60 120 90 124 S150 90 180 96 220 130 260 110 320 40 360 52 420 100 460 84 520 30 600 44"/></svg></div>
+<div class="term"><b>$ orbiq deploy</b><br>&rarr; building image&hellip; <i>done 8.2s</i><br>&rarr; routing 3 regions&hellip; <i>done</i><br>&rarr; scaling policy: <b>auto</b><br>&rarr; 14 &rarr; 31 instances <i>+17</i><br>&rarr; p95 latency <b>42 ms</b></div></div>
+<div class="stats"><div class="stat"><small>Regions</small><b>3</b></div><div class="stat"><small>Uptime</small><b>99.99%</b></div><div class="stat"><small>Cost vs last month</small><b>&minus;38%</b></div></div></div></section>
+<section class="price"><div class="tier"><h3>Hobby</h3><div class="n">$0</div><p style="color:var(--mute)">For side projects.</p><ul><li>1 project</li><li>Community support</li></ul></div>
+<div class="tier hot"><h3>Team</h3><div class="n">$49</div><p style="color:var(--mute)">Per member, per month.</p><ul><li>Unlimited projects</li><li>Autoscaling</li><li>Email support</li></ul></div>
+<div class="tier"><h3>Enterprise</h3><div class="n">Custom</div><p style="color:var(--mute)">For regulated teams.</p><ul><li>SSO and audit logs</li><li>Dedicated engineer</li></ul></div></section>
+<footer><span>Orbiq</span><span>Concept by SIX TWELVE &middot; illustrative figures</span></footer>
+<div class="concept-flag">Concept</div>
+<script src="c.js"></script></body></html>

@@ -1,0 +1,16 @@
+import { spawn } from 'node:child_process';
+const p = spawn('npx', ['@playwright/mcp@latest','--executable-path','/usr/bin/google-chrome','--headless','--isolated'], { stdio: ['pipe','pipe','inherit'] });
+let buf = '', id = 0; const waits = {};
+p.stdout.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0,i); buf = buf.slice(i+1); try { const m = JSON.parse(l); waits[m.id]?.(m); } catch {} } });
+const rpc = (method, params) => new Promise(r => { const n = ++id; waits[n] = r; p.stdin.write(JSON.stringify({ jsonrpc:'2.0', id:n, method, params })+'\n'); });
+await rpc('initialize', { protocolVersion:'2025-06-18', capabilities:{}, clientInfo:{ name:'check', version:'1' } });
+p.stdin.write(JSON.stringify({ jsonrpc:'2.0', method:'notifications/initialized' })+'\n');
+const tools = await rpc('tools/list', {});
+console.log('tools:', tools.result.tools.map(t=>t.name).join(', '));
+const nav = await rpc('tools/call', { name:'browser_navigate', arguments:{ url: process.argv[2] } });
+console.log('navigate:', JSON.stringify(nav.result.content[0].text).slice(0,300));
+const shot = await rpc('tools/call', { name:'browser_take_screenshot', arguments:{} });
+console.log('screenshot parts:', shot.result.content.map(c=>c.type).join(','));
+const con = await rpc('tools/call', { name:'browser_console_messages', arguments:{} });
+console.log('console:', JSON.stringify(con.result.content[0].text).slice(0,200));
+p.kill(); process.exit(0);
