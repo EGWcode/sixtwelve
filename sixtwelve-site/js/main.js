@@ -1,5 +1,5 @@
 // sixtwelve — site behaviour. Content lives in the arrays below.
-const CONFIG = { email: 'hello@sixtwelve.studio' };
+const CONFIG = { email: '612creativedesign@gmail.com' };
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
