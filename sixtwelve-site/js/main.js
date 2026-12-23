@@ -163,14 +163,12 @@ function renderChips() {
 /* -------------------------------------------------------------------- intro */
 function runIntro() {
   const intro = $('#intro');
-  let seen = false;
-  try { seen = sessionStorage.getItem('st-intro') === '1'; } catch (e) {}
-  if (reduced || seen) { root.classList.add('no-intro'); return Promise.resolve(); }
-  try { sessionStorage.setItem('st-intro', '1'); } catch (e) {}
+  // plays on every visit (click to skip); reduced-motion visitors go straight in
+  if (reduced) { root.classList.add('no-intro'); return Promise.resolve(); }
   return new Promise((resolve) => {
     const clockEl = $('#introClock'), bar = $('#introBar');
     const total = 372; // 06:12 in minutes
-    const dur = 1500, t0 = performance.now();
+    const dur = 1500, HOLD = 1800, t0 = performance.now();
     const step = (now) => {
       const p = clamp((now - t0) / dur, 0, 1);
       const e = 1 - Math.pow(1 - p, 3);
@@ -178,7 +176,8 @@ function runIntro() {
       clockEl.textContent = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
       bar.style.transform = `scaleX(${e})`;
       if (p < 1) requestAnimationFrame(step);
-      else setTimeout(() => { intro.classList.add('is-done'); resolve(); setTimeout(() => intro.remove(), 1000); }, 260);
+      // hold on 06:12 for a beat before the screen opens
+      else setTimeout(() => { intro.classList.add('is-done'); resolve(); setTimeout(() => intro.remove(), 1000); }, HOLD);
     };
     requestAnimationFrame(step);
     intro.addEventListener('click', () => { intro.classList.add('is-done'); resolve(); }, { once: true });
@@ -280,11 +279,13 @@ function scrollSystem() {
 
 /* -------------------------------------------------------------- nav + menu */
 const menu = $('#menu'), menuBtn = $('#menuBtn');
+let updateDock = () => {};
 function closeMenu() {
   if (menuBtn.getAttribute('aria-expanded') !== 'true') return;
   menuBtn.setAttribute('aria-expanded', 'false');
   menu.classList.remove('is-open');
   lenis?.start();
+  updateDock();
   setTimeout(() => { if (menuBtn.getAttribute('aria-expanded') === 'false') menu.hidden = true; }, 600);
 }
 function navSetup() {
@@ -294,6 +295,7 @@ function navSetup() {
     requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('is-open')));
     menuBtn.setAttribute('aria-expanded', 'true');
     lenis?.stop();
+    updateDock();
   });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMenu(); closeViewer(); } });
 
@@ -308,13 +310,30 @@ function navSetup() {
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  // floating "Book a consultation": on once the hero is behind you, off while
+  // the contact band or footer is in view, or the menu or viewer is open
+  const dock = $('#dock');
+  const inView = new Set();
+  updateDock = () => {
+    const on = scrollY > innerHeight * 0.8 && !inView.size && menuBtn.getAttribute('aria-expanded') !== 'true' && viewer.hidden;
+    if (dock.classList.contains('is-on') !== on) dock.classList.toggle('is-on', on);
+  };
+  const dockIo = new IntersectionObserver((es) => {
+    es.forEach((e) => (e.isIntersecting ? inView.add(e.target) : inView.delete(e.target)));
+    updateDock();
+  }, { rootMargin: '0px 0px -15% 0px' });
+  dockIo.observe($('#contact')); dockIo.observe($('.foot'));
+  addEventListener('scroll', updateDock, { passive: true });
+  updateDock();
+
   // active link
   const links = $$('.nav__links a');
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
     links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  ['work', 'services', 'process', 'about', 'faq'].forEach((id) => io.observe($('#' + id)));
+  // contact has no nav link, so reaching it clears the highlight
+  ['work', 'services', 'process', 'about', 'faq', 'contact'].forEach((id) => io.observe($('#' + id)));
 
   // live clock
   const c = $('#clock');
@@ -347,6 +366,7 @@ function cursorSetup() {
   document.addEventListener('pointerover', (e) => {
     const v = e.target.closest('[data-cursor="view"]');
     const l = e.target.closest('a, button, label, summary, input, select, textarea, [role="button"]');
+    cur.classList.toggle('on-light', !!e.target.closest('.process'));
     cur.classList.toggle('is-view', !!v);
     cur.classList.toggle('is-link', !v && !!l);
     label.textContent = v ? 'Explore' : '';
@@ -409,6 +429,7 @@ function openViewer(i) {
   vFrame.src = p.file;
   vFrame.title = `${p.name} concept website`;
   viewer.hidden = false;
+  updateDock();
   layoutViewer();
   requestAnimationFrame(() => requestAnimationFrame(() => viewer.classList.add('is-open')));
   lenis?.stop();
@@ -420,7 +441,7 @@ function closeViewer() {
   viewer.classList.remove('is-open');
   lenis?.start();
   document.body.style.overflow = '';
-  setTimeout(() => { viewer.hidden = true; vFrame.src = 'about:blank'; }, reduced ? 0 : 700);
+  setTimeout(() => { viewer.hidden = true; vFrame.src = 'about:blank'; updateDock(); }, reduced ? 0 : 700);
   lastFocus?.focus?.({ preventScroll: true });
 }
 function viewerSetup() {

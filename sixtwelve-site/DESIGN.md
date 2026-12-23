@@ -23,7 +23,7 @@ Mode: Persuade + Experience. Bold in the hero and the work, quiet and exact else
 | Bone | #f5f5f5 | Text on dark, light band (process) |
 | Mute | #a6a6a6 | Secondary text on dark (8.6:1) |
 | Graphite | #6b6b6b | Meta only, never body text on black |
-| Signal | #d7ff3c | Focus, selection, active chips, CTA fill on hover, status pulse, Concept tag |
+| Signal | #d7ff3c | Focus, selection, CTA fill on hover, status pulse, Concept tag, the floating "Book a consultation" button, the contact form's corner marks, its "Send inquiry" button and the full stop in "Let's build what's next." Chosen chips in the form go bone, so Signal marks the one action |
 | Silver | gradient #fafafa → #7c7e83 | Hero line two, chrome |
 
 ## Patterns (brand kit)
