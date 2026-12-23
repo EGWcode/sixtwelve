@@ -4,7 +4,7 @@ const CONFIG = {
   // Inquiries are emailed to the inbox that this Web3Forms access key was created with.
   // The key is meant to be public. While it is empty, the form offers the visitor an email brief.
   inquiryEndpoint: 'https://api.web3forms.com/submit',
-  inquiryKey: '',
+  inquiryKey: '0ea8e2f3-42fc-409b-8d80-51fa40619b9f',
 };
 
 const $ = (s, r = document) => r.querySelector(s);
