@@ -1,9 +1,10 @@
 // sixtwelve — site behavior. Content lives in the arrays below.
 const CONFIG = {
   email: '612creativedesign@gmail.com',
-  // Delivers inquiries to the inbox above. The first one sent from a new domain triggers a
-  // one-time confirmation email to that inbox; nothing is delivered until it is confirmed.
-  inquiryEndpoint: 'https://formsubmit.co/ajax/612creativedesign@gmail.com',
+  // Inquiries are emailed to the inbox that this Web3Forms access key was created with.
+  // The key is meant to be public. While it is empty, the form offers the visitor an email brief.
+  inquiryEndpoint: 'https://api.web3forms.com/submit',
+  inquiryKey: '0ea8e2f3-42fc-409b-8d80-51fa40619b9f',
 };
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -49,19 +50,19 @@ const SERVICES = [
 ];
 
 const STEPS = [
-  { t: 'Discover', w: 'Days 1\u20132', d: 'A strategy call, a review of your current site and competitors, and clear goals for what the new site must achieve.', o: 'Project brief and sitemap' },
+  { t: 'Discover', w: 'Days 1\u20132', d: 'A strategy session by call or email, a review of your current site and competitors, and clear goals for what the new site must achieve.', o: 'Project brief and sitemap' },
   { t: 'Design', w: 'Days 3\u20136', d: 'Art direction first, then every page designed in Figma. You review a clickable prototype before a line of code is written.', o: 'Interactive prototype' },
   { t: 'Build', w: 'Days 7\u201312', d: 'Development, CMS, animation and content. Tested on real devices, tuned for speed, accessibility and search.', o: 'Staging site to review' },
   { t: 'Launch & grow', w: 'By day 14', d: 'Launch, analytics and training for your team. Then we measure, refine and keep the site performing.', o: 'Live site and 30 days of support' },
 ];
 
 const FAQ = [
-  ['How much does a website cost?', 'Every project is quoted on scope after a short call. Landing pages sit at the lower end, full custom sites and online stores higher. Choose a budget range in the form and we\u2019ll tell you honestly what it can achieve.'],
+  ['How much does a website cost?', 'Every project is quoted on scope after a short call or a few emails. Landing pages sit at the lower end, full custom sites and online stores higher. Choose a budget range in the form and we\u2019ll tell you honestly what it can achieve.'],
   ['How long does a project take?', 'Two weeks at the latest, from kickoff to launch. That covers custom websites, redesigns, online stores and landing pages. You get a dated schedule at kickoff, and we keep to it.'],
   ['Do you use templates or themes?', 'No. Every site is designed from a blank page for your business. We do build on proven tools such as Webflow, Shopify and Next.js so your site is reliable and easy to run.'],
   ['Will I be able to update the site myself?', 'Yes. We set up a content management system around how your team works and train you on it before launch. Text, images, products and blog posts are all yours to change.'],
   ['Can you redesign my existing website?', 'Yes. We audit what you have, keep what performs, and handle content migration and search redirects so you don\u2019t lose rankings in the move.'],
-  ['What do you need from me to start?', 'A 30-minute call, access to your current site and brand files if you have them, and one decision-maker for feedback. We guide you through the rest.'],
+  ['What do you need from me to start?', 'A 30-minute call or an email with the details, access to your current site and brand files if you have them, and one decision-maker for feedback. We guide you through the rest.'],
   ['Do you offer hosting and ongoing support?', 'Every launch includes 30 days of support. After that, an optional monthly care plan covers hosting, updates, monitoring and small changes.'],
   ['Who owns the website when it\u2019s finished?', 'You do. Design files, code and content are handed over in full on final payment.'],
 ];
@@ -581,7 +582,7 @@ function quizSetup() {
     const r = recommend(ans);
     stepEl.textContent = 4; bar.style.transform = 'scaleX(1)';
     body.innerHTML = `<div class="q rec"><span class="mono">Our recommendation</span><h3 tabindex="-1">${esc(r.name)}</h3>
-      <div class="rec__grid"><div><span class="mono">Typical timeline</span><b>${esc(r.weeks)}</b></div><div><span class="mono">Services</span><b>${r.services.length}</b></div><div><span class="mono">Next step</span><b>30-min call</b></div></div>
+      <div class="rec__grid"><div><span class="mono">Typical timeline</span><b>${esc(r.weeks)}</b></div><div><span class="mono">Services</span><b>${r.services.length}</b></div><div><span class="mono">Next step</span><b>Call or email</b></div></div>
       <ul>${r.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
       <div class="q__nav"><button type="button" class="q__back">Start again</button><a class="btn btn--solid magnetic" href="#contact" id="quizGo"><span>Use this in my inquiry</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a></div></div>`;
     $('.q__back', body).addEventListener('click', () => { i = 0; for (const k in ans) delete ans[k]; show(); });
@@ -627,15 +628,16 @@ function formSetup() {
   let sending = false;
   // Resolves true only when the service confirms it accepted the inquiry.
   const deliver = async (payload) => {
+    if (!CONFIG.inquiryKey) return false;
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
     try {
       const res = await fetch(CONFIG.inquiryEndpoint, {
         method: 'POST', signal: ctl.signal,
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ access_key: CONFIG.inquiryKey, ...payload }),
       });
       const out = await res.json();
-      return res.ok && String(out.success) === 'true';
+      return res.ok && out.success === true;
     } catch (e) { return false; }
     finally { clearTimeout(timer); }
   };
@@ -663,7 +665,7 @@ function formSetup() {
     const ok = await deliver({
       name: data.Name, email: data.Email, Business: data.Business, 'Business type': data.Type, Services: data.Services,
       Budget: data.Budget, Timeline: data.Timeline, Project: $('#f-desc').value.trim(),
-      _subject: subject, _replyto: data.Email, _template: 'table', _honey: $('#f-website').value,
+      subject, from_name: 'sixtwelve website', replyto: data.Email, botcheck: $('#f-website').value,
     });
     sending = false; submit.removeAttribute('aria-disabled'); submitLabel.textContent = 'Send inquiry';
     const firstName = data.Name.split(' ')[0];
