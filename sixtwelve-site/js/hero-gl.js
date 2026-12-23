@@ -31,9 +31,10 @@ export function initHero(host, { reduced = false } = {}) {
   const small = Math.min(innerWidth, innerHeight) < 700 || innerWidth < 760;
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    // MSAA only on 1x screens; on retina the extra pixels already smooth the edges
+    renderer = new THREE.WebGLRenderer({ antialias: devicePixelRatio < 1.5, alpha: true, powerPreference: 'high-performance' });
   } catch (e) { return null; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.25 : 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.setClearColor(0x000000, 0);
@@ -66,7 +67,8 @@ export function initHero(host, { reduced = false } = {}) {
     uTime: { value: 0 }, uAmp: { value: 0.4 }, uFreq: { value: 0.72 }, uR: { value: 1.18 },
     uPointer: { value: new THREE.Vector3(0, 0, 1) }, uPull: { value: 0 },
   };
-  const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.13, clearcoat: 0.5, clearcoatRoughness: 0.08 });
+  // Standard (not Physical) material: same chrome look, without the clearcoat's second lighting pass
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.1 });
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader
@@ -94,13 +96,13 @@ vec3 objectTangent=vec3(tangent.xyz);
 #endif`)
       .replace('#include <begin_vertex>', 'vec3 transformed=d0;');
   };
-  const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(1, small ? 40 : 72), mat);
+  const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(1, small ? 28 : 44), mat);
   const rig = new THREE.Group();
   rig.add(blob);
   scene.add(rig);
 
   // --- Ripple field: concentric rings in one draw call
-  const RINGS = small ? 22 : 30, SEG = 220;
+  const RINGS = small ? 22 : 30, SEG = 160;
   const pos = new Float32Array(RINGS * SEG * 2 * 3);
   const rad = new Float32Array(RINGS * SEG * 2);
   let k = 0, kr = 0;
@@ -159,6 +161,10 @@ vec3 objectTangent=vec3(tangent.xyz);
   const ray = new THREE.Raycaster();
   const plane = new THREE.Plane();
   const hitPoint = new THREE.Vector3();
+  // scratch objects reused every frame, so the loop allocates nothing
+  const vN = new THREE.Vector3(), vP = new THREE.Vector3(), qW = new THREE.Quaternion(), qInv = new THREE.Quaternion(), bp = new THREE.Vector3();
+  let scrollYc = scrollY;
+  addEventListener('scroll', () => { scrollYc = scrollY; }, { passive: true });
   const onMove = (e) => {
     const r = host.getBoundingClientRect();
     ptr.tx = ((e.clientX - r.left) / r.width) * 2 - 1;
@@ -167,11 +173,11 @@ vec3 objectTangent=vec3(tangent.xyz);
   const ripple = () => {
     // project pointer onto ring plane, start a ripple there
     rings.updateMatrixWorld();
-    const n = new THREE.Vector3(0, 0, 1).applyQuaternion(rings.getWorldQuaternion(new THREE.Quaternion()));
-    plane.setFromNormalAndCoplanarPoint(n, rings.getWorldPosition(new THREE.Vector3()));
+    const n = vN.set(0, 0, 1).applyQuaternion(rings.getWorldQuaternion(qW));
+    plane.setFromNormalAndCoplanarPoint(n, rings.getWorldPosition(vP));
     ray.setFromCamera({ x: ptr.tx, y: ptr.ty }, camera);
     if (ray.ray.intersectPlane(plane, hitPoint)) {
-      const local = rings.worldToLocal(hitPoint.clone());
+      const local = rings.worldToLocal(hitPoint);
       RU.uHit.value.set(local.x, local.y, RU.uTime.value);
     }
   };
@@ -190,12 +196,12 @@ vec3 objectTangent=vec3(tangent.xyz);
 
     ptr.x += (ptr.tx - ptr.x) * 0.06; ptr.y += (ptr.ty - ptr.y) * 0.06;
     // pointer proximity to the sculpture in screen space
-    const bp = rig.position.clone().project(camera);
+    bp.copy(rig.position).project(camera);
     const dist = Math.hypot((ptr.tx - bp.x) * camera.aspect, ptr.ty - bp.y);
     const near = Math.max(0, 1 - dist / 0.55);
     ptr.near += (near - ptr.near) * 0.08;
     U.uPointer.value.set(ptr.x - bp.x, ptr.y - bp.y, 0.7).normalize()
-      .applyQuaternion(blob.quaternion.clone().invert());
+      .applyQuaternion(qInv.copy(blob.quaternion).invert());
     U.uPull.value = 0.2 * ptr.near;
 
     // automatic ripple when the pointer travels
@@ -203,7 +209,7 @@ vec3 objectTangent=vec3(tangent.xyz);
       ripple(); ptr.lastHit = clock.t; ptr.lx = ptr.tx; ptr.ly = ptr.ty;
     }
 
-    const sy = Math.min(1.4, scrollY / Math.max(1, H));
+    const sy = Math.min(1.4, scrollYc / Math.max(1, H));
     U.uTime.value = clock.t; RU.uTime.value = clock.t;
     U.uAmp.value = 0.14 + (1 - ei) * 0.3 + sy * 0.1;
     RU.uReveal.value = ei * 1.1;
@@ -227,7 +233,7 @@ vec3 objectTangent=vec3(tangent.xyz);
     return { destroy() { ro.disconnect(); renderer.dispose(); } };
   }
 
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }, { rootMargin: '100px' });
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }, { rootMargin: '0px' });
   io.observe(host);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
   start();

@@ -94,10 +94,10 @@ function renderWork() {
       <div class="proj__stage" data-open="${i}" data-cursor="view" role="button" tabindex="0" aria-label="Open ${esc(p.name)} concept in the device preview">
         <div class="dev dev--desk">
           <div class="dev__bar"><i></i><i></i><i></i><span>${esc(p.url)}</span></div>
-          <div class="dev__screen"><iframe title="${esc(p.name)} desktop preview" data-src="${p.file}" data-w="1440" tabindex="-1" loading="lazy" aria-hidden="true"></iframe></div>
+          <div class="dev__screen"><img class="dev__shot" src="img/previews/${p.id}-desk.jpg" alt="" loading="lazy" decoding="async"></div>
           <div class="proj__shade"></div>
         </div>
-        <div class="dev dev--phone"><div class="dev__screen"><iframe title="${esc(p.name)} mobile preview" data-src="${p.file}" data-w="390" tabindex="-1" loading="lazy" aria-hidden="true"></iframe></div></div>
+        <div class="dev dev--phone"><div class="dev__screen"><img class="dev__shot" src="img/previews/${p.id}-phone.jpg" alt="" loading="lazy" decoding="async"></div></div>
       </div>
     </article>`).join('');
 }
@@ -197,7 +197,8 @@ function scrollSystem() {
   if (!g || !ST) return;
   g.registerPlugin(ST);
   if (!reduced && window.Lenis) {
-    lenis = new window.Lenis({ duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true });
+    // lerp follows the wheel/trackpad closely; a long eased duration felt like input lag
+    lenis = new window.Lenis({ lerp: 0.16, wheelMultiplier: 1, smoothWheel: true });
     lenis.on('scroll', ST.update);
     g.ticker.add((t) => lenis.raf(t * 1000));
     g.ticker.lagSmoothing(0);
@@ -210,7 +211,7 @@ function scrollSystem() {
     if (t === null) return;
     e.preventDefault();
     closeMenu();
-    if (lenis) lenis.scrollTo(t, { offset: id === '#top' ? 0 : -8, duration: 1.4 });
+    if (lenis) lenis.scrollTo(t, { offset: id === '#top' ? 0 : -8, duration: 1.1, easing: (x) => 1 - Math.pow(1 - x, 4) });
     else (t === 0 ? scrollTo({ top: 0 }) : t.scrollIntoView());
     if (t !== 0) { history.replaceState(null, '', id); }
   }));
@@ -225,8 +226,9 @@ function scrollSystem() {
   const words = st.textContent.split(' ');
   st.innerHTML = words.map((w) => `<span class="w">${esc(w)}</span>`).join(' ');
   const ws = $$('.w', st);
+  let lit = -1;
   ST.create({ trigger: st, start: 'top 78%', end: 'bottom 45%', scrub: true,
-    onUpdate: (s) => { const n = Math.round(s.progress * ws.length); ws.forEach((w, i) => w.classList.toggle('is-lit', i < n)); } });
+    onUpdate: (s) => { const n = Math.round(s.progress * ws.length); if (n === lit) return; lit = n; ws.forEach((w, i) => w.classList.toggle('is-lit', i < n)); } });
   g.from('.statement__meta > div', { opacity: 0, y: 30, duration: 1, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: '.statement__meta', start: 'top 85%' } });
 
   // Section headings: masked rise
@@ -246,10 +248,12 @@ function scrollSystem() {
 
   // Process: the line draws itself, nodes switch on as it passes
   const steps = $$('.step');
+  let stepsOn = -1;
   ST.create({ trigger: '.steps', start: 'top 70%', end: 'bottom 60%', scrub: true,
     onUpdate: (s) => {
       $('.steps__line').style.setProperty('--p', s.progress.toFixed(3));
-      steps.forEach((el, i) => el.classList.toggle('is-on', s.progress >= i / steps.length));
+      const on = steps.filter((el, i) => s.progress >= i / steps.length).length;
+      if (on !== stepsOn) { stepsOn = on; steps.forEach((el, i) => el.classList.toggle('is-on', i < on)); }
     } });
   g.from('.step', { opacity: 0, y: 30, duration: 1, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: '.steps', start: 'top 80%' } });
 
@@ -310,17 +314,21 @@ function cursorSetup() {
   root.classList.add('has-cursor');
   const cur = $('.cursor'), dot = $('.cursor__dot'), ring = $('.cursor__ring'), label = $('.cursor__label');
   let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y, shown = false;
-  addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; if (!shown) { rx = x; ry = y; shown = true; cur.classList.add('is-on'); } }, { passive: true });
+  let looping = false;
+  addEventListener('pointermove', (e) => {
+    x = e.clientX; y = e.clientY;
+    if (!shown) { rx = x; ry = y; shown = true; cur.classList.add('is-on'); }
+    if (!looping) { looping = true; requestAnimationFrame(loop); }
+  }, { passive: true });
   document.addEventListener('pointerleave', () => cur.classList.add('is-hidden'));
   document.addEventListener('pointerenter', () => cur.classList.remove('is-hidden'));
   const loop = () => {
-    rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
-    if (!shown) { requestAnimationFrame(loop); return; }
+    rx += (x - rx) * 0.22; ry += (y - ry) * 0.22;
     dot.style.transform = `translate3d(${x + 100}px,${y + 100}px,0)`;
     ring.style.transform = `translate3d(${rx + 100}px,${ry + 100}px,0)`;
-    requestAnimationFrame(loop);
+    if (Math.abs(x - rx) + Math.abs(y - ry) > 0.3) requestAnimationFrame(loop);
+    else looping = false;
   };
-  loop();
   document.addEventListener('pointerover', (e) => {
     const v = e.target.closest('[data-cursor="view"]');
     const l = e.target.closest('a, button, label, summary, input, select, textarea, [role="button"]');
@@ -345,33 +353,18 @@ function cursorSetup() {
   });
 }
 
-/* --------------------------------------------- iframes: lazy + scaled fit */
-function fitFrame(frame, box, w) {
-  const scale = box.clientWidth / w;
-  frame.style.width = w + 'px';
-  frame.style.height = Math.ceil(box.clientHeight / scale) + 'px';
-  frame.style.transform = `scale(${scale})`;
-}
+/* ------------------------------------------- project previews: screenshots */
+// The cards show screenshots of each concept, not live pages: twelve live
+// pages laid out their text while you scrolled, and each one froze the page.
+// The live site opens in the device viewer.
 function framesSetup() {
-  const frames = $$('iframe[data-src]');
-  const fitAll = () => frames.forEach((f) => {
-    const box = f.parentElement;
-    const w = +f.dataset.w || (box.clientWidth < 700 ? 390 : 1280);
-    f.dataset.fitw = w;
-    fitFrame(f, box, w);
-  });
-  fitAll();
-  new ResizeObserver(fitAll).observe(document.body);
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    const f = e.target; f.src = f.dataset.src; f.removeAttribute('data-src'); io.unobserve(f);
-  }), { rootMargin: '600px 0px' });
-  frames.forEach((f) => io.observe(f));
-
   // hover a project: its pages scroll inside the devices
   $$('.proj__stage').forEach((st) => {
-    const fs = $$('iframe', st);
-    const send = (to) => fs.forEach((f) => f.contentWindow?.postMessage({ st: 'scroll', to }, '*'));
+    const shots = $$('.dev__shot', st);
+    const send = (to) => shots.forEach((img) => {
+      const travel = Math.max(0, img.offsetHeight - img.parentElement.clientHeight);
+      img.style.transform = `translate3d(0,${-Math.round(travel * to)}px,0)`;
+    });
     st.addEventListener('pointerenter', () => send(0.55));
     st.addEventListener('pointerleave', () => send(0));
   });
@@ -444,8 +437,6 @@ function compareSetup() {
   const set = (v) => stage.style.setProperty('--pos', v + '%');
   range.addEventListener('input', () => set(range.value));
   set(range.value);
-  const fit = () => $$('iframe', stage).forEach((f) => fitFrame(f, stage, stage.clientWidth < 600 ? 390 : 1280));
-  new ResizeObserver(fit).observe(stage);
   // a short demonstration sweep when it first appears
   if (!reduced) {
     const io = new IntersectionObserver(([e]) => {
@@ -648,19 +639,29 @@ function waveSetup() {
   const ctx = c.getContext('2d');
   let W = 0, H = 0, dpr = 1, t = 0, on = false, raf = 0;
   const size = () => { dpr = Math.min(2, devicePixelRatio); W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw(); };
+  // Each dot's opacity never changes, only its position. Dots are grouped into
+  // 16 opacity bands so a frame is 16 fills instead of ~6,700 colour changes.
+  const BANDS = 16;
   const draw = () => {
     ctx.clearRect(0, 0, W, H);
     const lines = W < 700 ? 34 : 56, pts = W < 700 ? 70 : 120;
+    const paths = Array.from({ length: BANDS }, () => new Path2D());
     for (let i = 0; i < lines; i++) {
-      const f = i / lines;
+      const f = i / lines, lineA = 0.18 + 0.5 * Math.sin(f * Math.PI);
+      const yb = H * (0.05 + f * 0.9) + Math.cos(f * 6 + t * 0.6) * 20;
       for (let j = 0; j < pts; j++) {
         const u = j / (pts - 1);
+        const a = Math.pow(u, 1.6) * lineA;
+        const b = Math.round(a * (BANDS - 1) / 0.68);
+        if (b <= 0) continue;
         const x = W * (0.35 + u * 0.75) + Math.sin(u * 3 + f * 4 + t * 0.4) * 30;
-        const y = H * (0.05 + f * 0.9) + Math.sin(u * 5.2 + f * 2.4 + t) * 60 * u + Math.cos(f * 6 + t * 0.6) * 20;
-        const a = Math.pow(u, 1.6) * (0.18 + 0.5 * Math.sin(f * Math.PI));
-        ctx.fillStyle = `rgba(245,245,245,${a.toFixed(3)})`;
-        ctx.fillRect(x, y, 1.3, 1.3);
+        const y = yb + Math.sin(u * 5.2 + f * 2.4 + t) * 60 * u;
+        paths[Math.min(BANDS - 1, b)].rect(x, y, 1.3, 1.3);
       }
+    }
+    for (let b = 1; b < BANDS; b++) {
+      ctx.fillStyle = `rgba(245,245,245,${(b * 0.68 / (BANDS - 1)).toFixed(3)})`;
+      ctx.fill(paths[b]);
     }
   };
   const loop = () => { t += 0.008; draw(); raf = requestAnimationFrame(loop); };
