@@ -1,5 +1,11 @@
-// sixtwelve — site behaviour. Content lives in the arrays below.
-const CONFIG = { email: '612creativedesign@gmail.com' };
+// sixtwelve — site behavior. Content lives in the arrays below.
+const CONFIG = {
+  email: '612creativedesign@gmail.com',
+  // Inquiries are emailed to the inbox that this Web3Forms access key was created with.
+  // The key is meant to be public. While it is empty, the form offers the visitor an email brief.
+  inquiryEndpoint: 'https://api.web3forms.com/submit',
+  inquiryKey: '0ea8e2f3-42fc-409b-8d80-51fa40619b9f',
+};
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -32,36 +38,38 @@ const PROJECTS = [
 const SERVICES = [
   { n: 'Custom Website Design', c: 'Design', d: 'A site designed from a blank page around your brand, your customers and the one action you need them to take.', x: ['Art direction', 'Page design', 'Interactive prototype', 'Design system'] },
   { n: 'Website Development', c: 'Build', d: 'Hand-built, fast and accessible front ends on a CMS your team can actually use, tested on every screen size.', x: ['Webflow, Next.js or Astro', 'CMS setup', 'Animation', 'Analytics'] },
-  { n: 'E-commerce Development', c: 'Build', d: 'Stores that make buying feel effortless: product discovery, rich product pages and checkout that converts.', x: ['Shopify', 'Product pages', 'Checkout optimisation', 'Payments'] },
+  { n: 'E-commerce Development', c: 'Build', d: 'Stores that make buying feel effortless: product discovery, rich product pages and checkout that converts.', x: ['Shopify', 'Product pages', 'Checkout optimization', 'Payments'] },
   { n: 'Website Redesigns', c: 'Design', d: 'We keep what works, rebuild what doesn\u2019t, and protect your search rankings through the move.', x: ['Site audit', 'Content migration', 'SEO redirects', 'Before/after metrics'] },
   { n: 'Landing Pages', c: 'Build', d: 'Campaign and launch pages designed to do one job extremely well, live in days rather than months.', x: ['Launch pages', 'Paid campaign pages', 'A/B variants', 'Lead capture'] },
   { n: 'UI/UX Design', c: 'Design', d: 'Research-led interface design for products, portals and booking flows, validated with real users before build.', x: ['User flows', 'Wireframes', 'Usability testing', 'Figma handoff'] },
-  { n: 'Branding & Digital Identity', c: 'Design', d: 'Logo, type, colour and motion systems built for screens first, so your brand looks deliberate everywhere it appears.', x: ['Logo & wordmark', 'Visual identity', 'Social templates', 'Brand guidelines'] },
+  { n: 'Branding & Digital Identity', c: 'Design', d: 'Logo, type, color and motion systems built for screens first, so your brand looks deliberate everywhere it appears.', x: ['Logo & wordmark', 'Visual identity', 'Social templates', 'Brand guidelines'] },
+  { n: 'Creative Design', c: 'Design', d: 'Campaign, social and print design that carries your brand beyond the website and keeps every piece looking like it came from the same place.', x: ['Campaign visuals', 'Social graphics', 'Print & packaging', 'Presentations'] },
+  { n: 'Brand Management', c: 'Care', d: 'Ongoing care for your brand after launch, so it stays consistent across your website, social channels and marketing as you grow.', x: ['Brand consistency', 'Content direction', 'Asset library', 'Regular check-ins'] },
   { n: 'Website Optimization', c: 'Care', d: 'Speed, search and conversion tuning for an existing site, measured before and after so you can see the difference.', x: ['Core Web Vitals', 'Technical SEO', 'Conversion review', 'Accessibility'] },
   { n: 'Website Maintenance', c: 'Care', d: 'A monthly care plan: updates, backups, monitoring and small changes handled by the team who built it.', x: ['Updates & backups', 'Uptime monitoring', 'Content changes', 'Monthly report'] },
 ];
 
 const STEPS = [
-  { t: 'Discover', w: 'Week 1', d: 'A strategy call, a review of your current site and competitors, and clear goals for what the new site must achieve.', o: 'Project brief and sitemap' },
-  { t: 'Design', w: 'Weeks 2\u20134', d: 'Art direction first, then every page designed in Figma. You review a clickable prototype before a line of code is written.', o: 'Interactive prototype' },
-  { t: 'Build', w: 'Weeks 4\u20137', d: 'Development, CMS, animation and content. Tested on real devices, tuned for speed, accessibility and search.', o: 'Staging site to review' },
-  { t: 'Launch & grow', w: 'Week 8 onward', d: 'Launch, analytics and training for your team. Then we measure, refine and keep the site performing.', o: 'Live site and 30 days of support' },
+  { t: 'Discover', w: 'Days 1\u20132', d: 'A strategy session by call or email, a review of your current site and competitors, and clear goals for what the new site must achieve.', o: 'Project brief and sitemap' },
+  { t: 'Design', w: 'Days 3\u20136', d: 'Art direction first, then every page designed in Figma. You review a clickable prototype before a line of code is written.', o: 'Interactive prototype' },
+  { t: 'Build', w: 'Days 7\u201312', d: 'Development, CMS, animation and content. Tested on real devices, tuned for speed, accessibility and search.', o: 'Staging site to review' },
+  { t: 'Launch & grow', w: 'By day 14', d: 'Launch, analytics and training for your team. Then we measure, refine and keep the site performing.', o: 'Live site and 30 days of support' },
 ];
 
 const FAQ = [
-  ['How much does a website cost?', 'Every project is quoted on scope after a short call. Landing pages sit at the lower end, full custom sites and online stores higher. Choose a budget range in the form and we\u2019ll tell you honestly what it can achieve.'],
-  ['How long does a project take?', 'Most custom websites launch in six to eight weeks. Landing pages usually take two to three. You get a dated schedule in the first week, and we keep to it.'],
+  ['How much does a website cost?', 'Every project is quoted on scope after a short call or a few emails. Landing pages sit at the lower end, full custom sites and online stores higher. Choose a budget range in the form and we\u2019ll tell you honestly what it can achieve.'],
+  ['How long does a project take?', 'Two weeks at the latest, from kickoff to launch. That covers custom websites, redesigns, online stores and landing pages. You get a dated schedule at kickoff, and we keep to it.'],
   ['Do you use templates or themes?', 'No. Every site is designed from a blank page for your business. We do build on proven tools such as Webflow, Shopify and Next.js so your site is reliable and easy to run.'],
   ['Will I be able to update the site myself?', 'Yes. We set up a content management system around how your team works and train you on it before launch. Text, images, products and blog posts are all yours to change.'],
   ['Can you redesign my existing website?', 'Yes. We audit what you have, keep what performs, and handle content migration and search redirects so you don\u2019t lose rankings in the move.'],
-  ['What do you need from me to start?', 'A 30-minute call, access to your current site and brand files if you have them, and one decision-maker for feedback. We guide you through the rest.'],
+  ['What do you need from me to start?', 'A 30-minute call or an email with the details, access to your current site and brand files if you have them, and one decision-maker for feedback. We guide you through the rest.'],
   ['Do you offer hosting and ongoing support?', 'Every launch includes 30 days of support. After that, an optional monthly care plan covers hosting, updates, monitoring and small changes.'],
   ['Who owns the website when it\u2019s finished?', 'You do. Design files, code and content are handed over in full on final payment.'],
 ];
 
 const BUDGETS = ['Under $5k', '$5k \u2013 $10k', '$10k \u2013 $25k', '$25k \u2013 $50k', '$50k+'];
 const TIMELINES = ['As soon as possible', '1 \u2013 3 months', '3 \u2013 6 months', 'Flexible'];
-const FORM_SERVICES = ['Website design', 'Development', 'E-commerce', 'Redesign', 'Landing page', 'UI/UX', 'Branding', 'Optimization', 'Maintenance'];
+const FORM_SERVICES = ['Website design', 'Development', 'E-commerce', 'Redesign', 'Landing page', 'UI/UX', 'Branding', 'Creative design', 'Brand management', 'Optimization', 'Maintenance'];
 
 /* ---------------------------------------------------------------- utilities */
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -257,6 +265,13 @@ function scrollSystem() {
     } });
   g.from('.step', { opacity: 0, y: 30, duration: 1, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: '.steps', start: 'top 80%' } });
 
+  // Founders: portraits unmask, then the text settles
+  $$('.founder').forEach((f, i) => {
+    const st = { trigger: f, start: 'top 82%' };
+    g.from($('.founder__img', f), { clipPath: 'inset(100% 0 0 0)', duration: 1.3, ease: 'expo.out', delay: i * 0.1, scrollTrigger: st });
+    g.from($$('h3, p', f), { opacity: 0, y: 20, duration: 1, ease: 'expo.out', stagger: 0.06, delay: 0.25 + i * 0.1, scrollTrigger: st });
+  });
+
   // Footer wordmark rises from the floor
   g.from('.foot__mark span', { yPercent: 60, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 
@@ -299,7 +314,7 @@ function navSetup() {
     if (!e.isIntersecting) return;
     links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  ['work', 'services', 'process', 'faq'].forEach((id) => io.observe($('#' + id)));
+  ['work', 'services', 'process', 'about', 'faq'].forEach((id) => io.observe($('#' + id)));
 
   // live clock
   const c = $('#clock');
@@ -457,7 +472,7 @@ function compareSetup() {
 /* ------------------------------------------------- direction selector demo */
 const INDUSTRIES = {
   Fashion: { logo: 'MAISON NOIR', k: 'Autumn / Winter collection', t: 'Quiet luxury, cut with intent.', b: 'Shop the collection', hue: '#7c5a36' },
-  Hospitality: { logo: 'Harbour House', k: 'Dinner from 6pm, Tuesday to Sunday', t: 'An evening worth the drive.', b: 'Book a table', hue: '#8f2a1c' },
+  Hospitality: { logo: 'Harbor House', k: 'Dinner from 6pm, Tuesday to Sunday', t: 'An evening worth the drive.', b: 'Book a table', hue: '#8f2a1c' },
   'Real estate': { logo: 'Ashcombe', k: 'Homes of distinction since 2004', t: 'Find the house that finds you.', b: 'View properties', hue: '#2e4a3b' },
   Technology: { logo: 'Lumen', k: 'Now in public beta', t: 'Ship infrastructure at the speed of thought.', b: 'Start free', hue: '#1d1d1f' },
   Professional: { logo: 'Carrow & Finch', k: 'Advisory for growing companies', t: 'Clear counsel for decisive moments.', b: 'Book a consultation', hue: '#22304a' },
@@ -511,7 +526,7 @@ const QUIZ = [
     ['store', 'An online store', 'You sell, or want to sell, products online'],
     ['landing', 'A launch or campaign page', 'One focused page for a product, event or offer'] ] },
   { q: 'What is the website\u2019s main job?', k: 'goal', o: [
-    ['leads', 'Win enquiries and bookings', 'Turn visitors into calls, bookings and quotes'],
+    ['leads', 'Win inquiries and bookings', 'Turn visitors into calls, bookings and quotes'],
     ['sales', 'Sell online', 'Product discovery, checkout and repeat customers'],
     ['brand', 'Build credibility', 'Look like the leader in your market'],
     ['launch', 'Launch something new', 'Get attention and sign-ups fast'] ] },
@@ -526,17 +541,16 @@ const QUIZ = [
     ['flex', 'Flexible', 'Quality matters more than speed'] ] },
 ];
 function recommend(a) {
-  const r = { services: [], name: '', weeks: '', why: [] };
-  if (a.need === 'store' || a.goal === 'sales') { r.name = 'E-commerce build'; r.services.push('E-commerce', 'Website design'); r.weeks = '8 \u2013 12 weeks'; r.why.push('Custom product pages and a short checkout'); }
-  else if (a.need === 'landing' || a.goal === 'launch') { r.name = 'Launch page sprint'; r.services.push('Landing page'); r.weeks = '2 \u2013 3 weeks'; r.why.push('One focused page with a single, measurable action'); }
-  else if (a.need === 'redesign') { r.name = 'Signature redesign'; r.services.push('Redesign', 'Website design', 'Development'); r.weeks = '6 \u2013 8 weeks'; r.why.push('Keep what performs, rebuild what doesn\u2019t, protect your rankings'); }
-  else { r.name = 'Signature website'; r.services.push('Website design', 'Development'); r.weeks = '6 \u2013 8 weeks'; r.why.push('A custom site designed around your best customers'); }
-  if (a.goal === 'leads') r.why.push('Enquiry and booking paths on every page');
+  const r = { services: [], name: '', weeks: 'Up to 2 weeks', why: [] };
+  if (a.need === 'store' || a.goal === 'sales') { r.name = 'E-commerce build'; r.services.push('E-commerce', 'Website design'); r.why.push('Custom product pages and a short checkout'); }
+  else if (a.need === 'landing' || a.goal === 'launch') { r.name = 'Launch page sprint'; r.services.push('Landing page'); r.why.push('One focused page with a single, measurable action'); }
+  else if (a.need === 'redesign') { r.name = 'Signature redesign'; r.services.push('Redesign', 'Website design', 'Development'); r.why.push('Keep what performs, rebuild what doesn\u2019t, protect your rankings'); }
+  else { r.name = 'Signature website'; r.services.push('Website design', 'Development'); r.why.push('A custom site designed around your best customers'); }
+  if (a.goal === 'leads') r.why.push('Inquiry and booking paths on every page');
   if (a.goal === 'brand') r.why.push('Art direction and motion that set you apart');
-  if (a.brand !== 'ready') { r.services.push('Branding'); r.why.push(a.brand === 'none' ? 'A digital identity built first, so the site has something to stand on' : 'A tightened identity so every page feels consistent'); r.weeks = r.weeks.replace(/(\d+)( weeks)$/, (m, n, w) => (+n + 2) + w); }
+  if (a.brand !== 'ready') { r.services.push('Branding'); r.why.push(a.brand === 'none' ? 'A digital identity built first, so the site has something to stand on' : 'A tightened identity so every page feels consistent'); }
   r.services.push('Optimization');
   r.timeline = { asap: TIMELINES[0], q: TIMELINES[1], later: TIMELINES[2], flex: TIMELINES[3] }[a.when];
-  if (a.when === 'asap' && !/^2/.test(r.weeks)) r.why.push('A phased launch: core pages first, the rest within weeks');
   return r;
 }
 function quizSetup() {
@@ -559,7 +573,7 @@ function quizSetup() {
     const r = recommend(ans);
     stepEl.textContent = 4; bar.style.transform = 'scaleX(1)';
     body.innerHTML = `<div class="q rec"><span class="mono">Our recommendation</span><h3 tabindex="-1">${esc(r.name)}</h3>
-      <div class="rec__grid"><div><span class="mono">Typical timeline</span><b>${esc(r.weeks)}</b></div><div><span class="mono">Services</span><b>${r.services.length}</b></div><div><span class="mono">Next step</span><b>30-min call</b></div></div>
+      <div class="rec__grid"><div><span class="mono">Typical timeline</span><b>${esc(r.weeks)}</b></div><div><span class="mono">Services</span><b>${r.services.length}</b></div><div><span class="mono">Next step</span><b>Call or email</b></div></div>
       <ul>${r.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
       <div class="q__nav"><button type="button" class="q__back">Start again</button><a class="btn btn--solid magnetic" href="#contact" id="quizGo"><span>Use this in my inquiry</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a></div></div>`;
     $('.q__back', body).addEventListener('click', () => { i = 0; for (const k in ans) delete ans[k]; show(); });
@@ -601,8 +615,26 @@ function formSetup() {
     el.addEventListener('input', () => { if (el.closest('.is-bad')) fieldMsg(el, checks[id](el.value)); });
   });
   $('#f-services').addEventListener('change', () => fieldMsg($('#f-services'), ''));
-  form.addEventListener('submit', (e) => {
+  const submit = $('button[type="submit"]', form), submitLabel = $('span', submit);
+  let sending = false;
+  // Resolves true only when the service confirms it accepted the inquiry.
+  const deliver = async (payload) => {
+    if (!CONFIG.inquiryKey) return false;
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const res = await fetch(CONFIG.inquiryEndpoint, {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ access_key: CONFIG.inquiryKey, ...payload }),
+      });
+      const out = await res.json();
+      return res.ok && out.success === true;
+    } catch (e) { return false; }
+    finally { clearTimeout(timer); }
+  };
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (sending) return;
     let first = null;
     for (const [id, fn] of Object.entries(checks)) {
       const el = $('#' + id), m = fn(el.value);
@@ -619,9 +651,24 @@ function formSetup() {
       Budget: $('#f-budget input:checked')?.value || 'Not sure yet', Timeline: $('#f-timeline input:checked')?.value || 'Not sure yet',
     };
     const brief = Object.entries(data).map(([k, v]) => `${k.padEnd(10)}${v}`).join('\n') + `\n\nProject\n${$('#f-desc').value.trim()}`;
+    const subject = 'Project inquiry \u2014 ' + (data.Business !== '\u2014' ? data.Business : data.Name);
+    sending = true; submit.setAttribute('aria-disabled', 'true'); submitLabel.textContent = 'Sending\u2026';
+    const ok = await deliver({
+      name: data.Name, email: data.Email, Business: data.Business, 'Business type': data.Type, Services: data.Services,
+      Budget: data.Budget, Timeline: data.Timeline, Project: $('#f-desc').value.trim(),
+      subject, from_name: 'sixtwelve website', replyto: data.Email, botcheck: $('#f-website').value,
+    });
+    sending = false; submit.removeAttribute('aria-disabled'); submitLabel.textContent = 'Send inquiry';
+    const firstName = data.Name.split(' ')[0];
     $('#sentBrief').textContent = brief;
-    $('#sentMsg').textContent = `Thanks, ${data.Name.split(' ')[0]}. Send this brief to ${CONFIG.email} and we\u2019ll reply within one business day. If the email button doesn\u2019t open your mail app, copy the brief and paste it into an email.`;
-    $('#sentMail').href = `mailto:${CONFIG.email}?subject=${encodeURIComponent('Project inquiry \u2014 ' + (data.Business !== '\u2014' ? data.Business : data.Name))}&body=${encodeURIComponent(brief)}`;
+    $('#sentTitle').textContent = ok ? 'Your inquiry is in.' : 'One more step.';
+    $('#sentMsg').textContent = ok
+      ? `Thanks, ${firstName}. We\u2019ll reply to ${data.Email} within one business day. Here\u2019s a copy of what you sent.`
+      : `Thanks, ${firstName}. We couldn\u2019t confirm that your inquiry was sent. Email this brief to ${CONFIG.email} and we\u2019ll reply within one business day. If the email button doesn\u2019t open your mail app, copy the brief and paste it into an email.`;
+    $('#sentMail').hidden = ok;
+    $('#sentMail').href = `mailto:${CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(brief)}`;
+    $('#sentReset span').textContent = ok ? 'Send another' : 'Edit and try again';
+    if (ok) form.reset();
     form.hidden = true; sent.hidden = false; sent.focus();
   });
   $('#sentCopy').addEventListener('click', async () => {
@@ -630,7 +677,7 @@ function formSetup() {
     catch (e) { b.textContent = 'Select the text above to copy'; }
     setTimeout(() => (b.textContent = 'Copy brief'), 2400);
   });
-  $('#sentReset').addEventListener('click', () => { form.reset(); sent.hidden = true; form.hidden = false; $('#f-name').focus(); });
+  $('#sentReset').addEventListener('click', () => { sent.hidden = true; form.hidden = false; $('#f-name').focus(); });
 }
 
 /* ----------------------------------------------------- line-wave pattern */

@@ -102,7 +102,7 @@ vec3 objectTangent=vec3(tangent.xyz);
   scene.add(rig);
 
   // --- Ripple field: concentric rings in one draw call
-  const RINGS = small ? 22 : 30, SEG = 160;
+  const RINGS = small ? 22 : 30, SEG = small ? 480 : 720; // fine enough that ripples curve instead of kinking
   const pos = new Float32Array(RINGS * SEG * 2 * 3);
   const rad = new Float32Array(RINGS * SEG * 2);
   let k = 0, kr = 0;
@@ -119,16 +119,26 @@ vec3 objectTangent=vec3(tangent.xyz);
   const rg = new THREE.BufferGeometry();
   rg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   rg.setAttribute('aRing', new THREE.BufferAttribute(rad, 1));
-  const RU = { uTime: { value: 0 }, uReveal: { value: 0 }, uHit: { value: new THREE.Vector3(0, 0, -10) } };
+  const RU = { uTime: { value: 0 }, uReveal: { value: 0 }, 
+    // pointer wake: xy = eased position on the ring plane, z = eased strength
+    uWake: { value: new THREE.Vector3(0, 0, 0) },
+    // click ripples: xy = origin, z = start time. A small pool, so a new one never cuts off the last
+    uHits: { value: Array.from({ length: 4 }, () => new THREE.Vector3(0, 0, -99)) },
+  };
   const rmat = new THREE.ShaderMaterial({
     uniforms: RU, transparent: true, depthWrite: false,
     vertexShader: /* glsl */`
-      uniform float uTime,uReveal;uniform vec3 uHit;attribute float aRing;varying float vA;
+      uniform float uTime,uReveal;uniform vec3 uWake;uniform vec3 uHits[4];attribute float aRing;varying float vA;
       void main(){
         vec3 p=position;float r=length(p.xy);
         float z=sin(r*2.4-uTime*1.3)*.07*smoothstep(1.6,3.,r);
-        float age=uTime-uHit.z;float d=distance(p.xy,uHit.xy);
-        z+=sin(d*5.5-age*7.)*exp(-age*1.4)*exp(-d*.55)*.32*step(0.,age);
+        vec2 w=p.xy-uWake.xy;float d=sqrt(dot(w,w)+.12);
+        z+=uWake.z*(.15*exp(-d*d*.22)+.085*sin(d*2.5-uTime*2.4)*exp(-d*.32));
+        for(int i=0;i<4;i++){
+          float age=max(0.,uTime-uHits[i].z);vec2 h=p.xy-uHits[i].xy;
+          float q=sqrt(dot(h,h)+.06)-age*2.4;
+          z+=.17*cos(q*2.6)*exp(-q*q*.5)*smoothstep(0.,.35,age)*exp(-age*1.1);
+        }
         p.z+=z;
         float show=smoothstep(aRing-.08,aRing,uReveal);
         vA=show*(1.-aRing*.82)*(.55+z*2.2);
@@ -157,32 +167,44 @@ vec3 objectTangent=vec3(tangent.xyz);
   layout();
   const ro = new ResizeObserver(layout); ro.observe(host);
 
-  const ptr = { x: 0, y: 0, tx: 0, ty: 0, near: 0, lastHit: -9, lx: 0, ly: 0 };
+  const ptr = { x: 0, y: 0, tx: 0, ty: 0, mx: 0, my: 0, near: 0, inside: false };
+  const wake = { x: 0, y: 0, mx: 0, my: 0, tx: 0, ty: 0, s: 0, ms: 0, live: false };
+  let hitSlot = 0;
   const ray = new THREE.Raycaster();
   const plane = new THREE.Plane();
   const hitPoint = new THREE.Vector3();
   // scratch objects reused every frame, so the loop allocates nothing
-  const vN = new THREE.Vector3(), vP = new THREE.Vector3(), qW = new THREE.Quaternion(), qInv = new THREE.Quaternion(), bp = new THREE.Vector3();
+  const qInv = new THREE.Quaternion(), bp = new THREE.Vector3();
   let scrollYc = scrollY;
   addEventListener('scroll', () => { scrollYc = scrollY; }, { passive: true });
   const onMove = (e) => {
     const r = host.getBoundingClientRect();
     ptr.tx = ((e.clientX - r.left) / r.width) * 2 - 1;
     ptr.ty = -((e.clientY - r.top) / r.height) * 2 + 1;
+    ptr.inside = Math.abs(ptr.tx) <= 1 && Math.abs(ptr.ty) <= 1;
+  };
+  const ringN = new THREE.Vector3(), ringP = new THREE.Vector3(), ringQ = new THREE.Quaternion();
+  // project the pointer onto the ring plane, in ring space; null when it points past the horizon
+  const onRings = () => {
+    rings.updateWorldMatrix(true, false);
+    ringN.set(0, 0, 1).applyQuaternion(rings.getWorldQuaternion(ringQ));
+    plane.setFromNormalAndCoplanarPoint(ringN, rings.getWorldPosition(ringP));
+    ray.setFromCamera({ x: ptr.tx, y: ptr.ty }, camera);
+    if (!ray.ray.intersectPlane(plane, hitPoint)) return null;
+    rings.worldToLocal(hitPoint).z = 0;
+    return hitPoint.clampLength(0, 9);
   };
   const ripple = () => {
-    // project pointer onto ring plane, start a ripple there
-    rings.updateMatrixWorld();
-    const n = vN.set(0, 0, 1).applyQuaternion(rings.getWorldQuaternion(qW));
-    plane.setFromNormalAndCoplanarPoint(n, rings.getWorldPosition(vP));
-    ray.setFromCamera({ x: ptr.tx, y: ptr.ty }, camera);
-    if (ray.ray.intersectPlane(plane, hitPoint)) {
-      const local = rings.worldToLocal(hitPoint);
-      RU.uHit.value.set(local.x, local.y, RU.uTime.value);
-    }
+    const p = onRings();
+    if (p) RU.uHits.value[hitSlot++ % 4].set(p.x, p.y, RU.uTime.value);
   };
   addEventListener('pointermove', onMove, { passive: true });
-  host.closest('section')?.addEventListener('pointerdown', () => { ripple(); ptr.lastHit = RU.uTime.value; });
+  document.documentElement.addEventListener('pointerleave', () => { ptr.inside = false; });
+  // a lifted finger has no hover, so let the wake settle
+  const onLift = (e) => { if (e.pointerType !== 'mouse') ptr.inside = false; };
+  addEventListener('pointerup', onLift, { passive: true });
+  addEventListener('pointercancel', onLift, { passive: true });
+  host.closest('section')?.addEventListener('pointerdown', (e) => { onMove(e); ripple(); });
 
   // --- Loop
   let running = false, visible = true, raf = 0, t0 = performance.now(), intro = 0;
@@ -194,20 +216,32 @@ vec3 objectTangent=vec3(tangent.xyz);
     intro = Math.min(1, intro + dt / 2.4);
     const ei = 1 - Math.pow(1 - intro, 4);
 
-    ptr.x += (ptr.tx - ptr.x) * 0.06; ptr.y += (ptr.ty - ptr.y) * 0.06;
+    // two-stage easing, timed in seconds: eases in as well as out, same feel at 60 and 120 Hz
+    const ease = (rate) => 1 - Math.exp(-dt * rate);
+    const e1 = ease(7);
+    ptr.mx += (ptr.tx - ptr.mx) * e1; ptr.my += (ptr.ty - ptr.my) * e1;
+    ptr.x += (ptr.mx - ptr.x) * e1; ptr.y += (ptr.my - ptr.y) * e1;
     // pointer proximity to the sculpture in screen space
     bp.copy(rig.position).project(camera);
     const dist = Math.hypot((ptr.tx - bp.x) * camera.aspect, ptr.ty - bp.y);
     const near = Math.max(0, 1 - dist / 0.55);
-    ptr.near += (near - ptr.near) * 0.08;
+    ptr.near += (near - ptr.near) * ease(5);
     U.uPointer.value.set(ptr.x - bp.x, ptr.y - bp.y, 0.7).normalize()
       .applyQuaternion(qInv.copy(blob.quaternion).invert());
     U.uPull.value = 0.2 * ptr.near;
 
-    // automatic ripple when the pointer travels
-    if (Math.hypot(ptr.tx - ptr.lx, ptr.ty - ptr.ly) > 0.35 && clock.t - ptr.lastHit > 0.9) {
-      ripple(); ptr.lastHit = clock.t; ptr.lx = ptr.tx; ptr.ly = ptr.ty;
+    // the wake glides after the pointer and swells or settles, never switching on or off
+    const on = ptr.inside ? onRings() : null;
+    if (on) {
+      wake.tx = on.x; wake.ty = on.y;
+      if (!wake.live) { wake.x = wake.mx = on.x; wake.y = wake.my = on.y; wake.live = true; }
     }
+    const e2 = ease(8), e3 = ease(4);
+    wake.mx += (wake.tx - wake.mx) * e2; wake.my += (wake.ty - wake.my) * e2;
+    wake.x += (wake.mx - wake.x) * e2; wake.y += (wake.my - wake.y) * e2;
+    wake.ms += ((on ? 1 : 0) - wake.ms) * e3; wake.s += (wake.ms - wake.s) * e3;
+    if (!on && wake.s < 0.004) wake.live = false;
+    RU.uWake.value.set(wake.x, wake.y, wake.s);
 
     const sy = Math.min(1.4, scrollYc / Math.max(1, H));
     U.uTime.value = clock.t; RU.uTime.value = clock.t;
