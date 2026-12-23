@@ -67,7 +67,7 @@ const FAQ = [
   ['Who owns the website when it\u2019s finished?', 'You do. Design files, code and content are handed over in full on final payment.'],
 ];
 
-const BUDGETS = ['Under $5k', '$5k \u2013 $10k', '$10k \u2013 $25k', '$25k \u2013 $50k', '$50k+'];
+const BUDGETS = ['Under $500', '$500 \u2013 $1k', '$1k \u2013 $2.5k', '$2.5k \u2013 $5k', '$5k+'];
 const TIMELINES = ['As soon as possible', '1 \u2013 3 months', '3 \u2013 6 months', 'Flexible'];
 const FORM_SERVICES = ['Website design', 'Development', 'E-commerce', 'Redesign', 'Landing page', 'UI/UX', 'Branding', 'Creative design', 'Brand management', 'Optimization', 'Maintenance'];
 
@@ -603,11 +603,15 @@ function formSetup() {
     if (m) m.textContent = msg || '';
     if (el.matches('input, select, textarea')) { el.setAttribute('aria-invalid', !!msg); msg ? el.setAttribute('aria-describedby', el.id + '-msg') : el.removeAttribute('aria-describedby'); }
   };
+  // Counts the visitor's own sentences: the quiz's "Recommended: …" line doesn't count,
+  // and a sentence needs at least three words. The last one may skip its full stop.
+  const sentences = (v) => v.split('\n').filter((l) => !/^\s*Recommended:/.test(l)).join(' ')
+    .split(/[.!?]+(?:\s+|$)/).filter((x) => x.trim().split(/\s+/).filter(Boolean).length >= 3).length;
   const checks = {
     'f-name': (v) => v.trim().length < 2 && 'Add your name so we know who to reply to.',
     'f-email': (v) => !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) && 'Enter an email address like name@business.com.',
     'f-type': (v) => !v && 'Choose the closest business type.',
-    'f-desc': (v) => v.trim().length < 20 && 'A sentence or two about the project helps us reply with something useful.',
+    'f-desc': (v) => sentences(v) < 2 && 'Write at least two full sentences: what your business does, and what the new site should achieve.',
   };
   Object.keys(checks).forEach((id) => {
     const el = $('#' + id);
