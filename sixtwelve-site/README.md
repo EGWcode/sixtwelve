@@ -10,7 +10,7 @@ Static site, no build step. Serve the folder with any static host (Netlify, Verc
 - `vendor/` — three.js 0.170, GSAP 3.12.5 + ScrollTrigger, Lenis 1.1.18 (self-hosted)
 - `fonts/` — Manrope (stand-in for Aeonik Pro), Inter, JetBrains Mono, Fraunces (concepts only)
 
-Inquiries: the form posts to FormSubmit (`CONFIG.inquiryEndpoint` in `js/main.js`), which emails 612creativedesign@gmail.com. The first inquiry from a new domain sends a one-time confirmation email to that inbox; click it to activate delivery. If sending fails, the visitor gets the brief with email and copy buttons.
+Inquiries: the form posts to Web3Forms, which emails the inbox its access key was created with (612creativedesign@gmail.com). Set the key in `CONFIG.inquiryKey` in `js/main.js`; it is meant to be public. Without a key, or if sending fails, the visitor gets the brief with email and copy buttons.
 
 Link preview is `img/og.jpg` (1200x630). Its address in `index.html` is absolute, so update the `og:` URLs when a custom domain is added.
 
